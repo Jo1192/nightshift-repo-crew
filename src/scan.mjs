@@ -6,7 +6,7 @@ import { join } from "node:path";
 export function readmeScripts(readme) {
   const found = new Set();
   for (const m of readme.matchAll(/npm run ([A-Za-z0-9:_-]+)/g)) found.add(m[1]);
-  return [...found].sort();
+  return [...found].sort((a, b) => a.localeCompare(b));
 }
 
 export function scanRepo(dir) {
@@ -14,13 +14,13 @@ export function scanRepo(dir) {
   const pkgPath = join(dir, "package.json");
   const readme = existsSync(readmePath) ? readFileSync(readmePath, "utf8") : "";
   const pkg = existsSync(pkgPath) ? JSON.parse(readFileSync(pkgPath, "utf8")) : {};
-  const scripts = Object.keys(pkg.scripts || {}).sort();
+  const scripts = Object.keys(pkg.scripts || {}).sort((a, b) => a.localeCompare(b));
   const documented = readmeScripts(readme);
   const missingScripts = documented.filter((s) => !scripts.includes(s));
   const undocumentedScripts = scripts.filter((s) => !documented.includes(s));
   const brokenLinks = [];
   for (const m of readme.matchAll(/\]\((?!https?:|#|mailto:)([^)\s]+)\)/g)) {
-    const target = m[1].split("#")[0];
+    const [target] = m[1].split("#");
     if (target && !existsSync(join(dir, target))) brokenLinks.push(target);
   }
   let todoCount = 0;
@@ -42,7 +42,7 @@ export function scanRepo(dir) {
     packageScripts: scripts,
     missingScripts,
     undocumentedScripts,
-    brokenLinks: [...new Set(brokenLinks)].sort(),
+    brokenLinks: [...new Set(brokenLinks)].sort((a, b) => a.localeCompare(b)),
     todoCount,
     hasLicense: existsSync(join(dir, "LICENSE")),
     hasReadme: Boolean(readme)
