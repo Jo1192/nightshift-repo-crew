@@ -8,12 +8,18 @@ const hours = Number(process.env.HOURS || 6.5);
 const intervalMin = Number(process.env.INTERVAL_MIN || 10);
 if (!Number.isFinite(hours) || hours <= 0 || hours > 24) throw new Error("HOURS must be between 0 and 24");
 if (!Number.isFinite(intervalMin) || intervalMin <= 0 || intervalMin > 1440) throw new Error("INTERVAL_MIN must be between 0 and 1440");
-// Allowlist the target: a plain relative directory name only. It is passed
-// as a single argv entry (no shell), and anything that could be read as a
-// flag or escape the repo is rejected before it reaches the child process.
-const target = process.argv[2] || "sample-service";
-if (!/^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(target) || target.includes("..")) {
-  throw new Error(`Invalid target directory: ${target}`);
+// Allowlist the target by literal value: the CLI argument only selects a
+// known target, it is never forwarded to the child process. The string
+// passed as the child's argv entry below is always a literal from this
+// switch, so no caller-supplied value can reach the spawn call. To audit
+// another repo overnight, add its directory name as a case here.
+let target;
+switch (process.argv[2] ?? "sample-service") {
+  case "sample-service":
+    target = "sample-service";
+    break;
+  default:
+    throw new Error("Invalid target: overnight runs only allowlisted targets (currently: sample-service)");
 }
 mkdirSync("runs", { recursive: true });
 const log = (e) => appendFileSync("runs/overnight.jsonl", JSON.stringify({ at: new Date().toISOString(), ...e }) + "\n");

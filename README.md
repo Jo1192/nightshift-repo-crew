@@ -74,7 +74,7 @@ cat runs/drill.jsonl                           # one scan event, then resume
 
 ```bash
 npm run overnight          # a pass every 10 min for 6.5 h, target sample-service
-HOURS=8 INTERVAL_MIN=15 node overnight.mjs /path/to/your/repo
+HOURS=8 INTERVAL_MIN=15 node overnight.mjs sample-service
 ```
 
 Each pass gets its own run id and report; `runs/overnight.jsonl` holds the
