@@ -1,0 +1,23 @@
+{
+  "name": "nightshift-repo-crew",
+  "version": "1.0.0",
+  "description": "Two Omega agents that audit a repo README overnight and survive the pull-the-plug test",
+  "main": "index.js",
+  "scripts": {
+    "start": "node shift.mjs start first-pass",
+    "overnight": "node overnight.mjs",
+    "test": "node tests/scan.test.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@future-agi/omega-core": "^1.8.3",
+    "@future-agi/omega-memory": "^1.8.3",
+    "@future-agi/omega-sdk": "^1.8.3"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}
